@@ -511,6 +511,7 @@ echo "预提交检查完成"
                     key="type",
                     question="项目类型？",
                     type=QuestionType.CHOICE,
+                    required=False,
                     choices=[
                         "web-app - 网页应用",
                         "mobile-app - 移动应用",
@@ -526,6 +527,7 @@ echo "预提交检查完成"
                     key="scale",
                     question="项目规模？",
                     type=QuestionType.CHOICE,
+                    required=False,
                     choices=[
                         "small - 小型项目（1-3人，<6个月）",
                         "medium - 中型项目（3-8人，6-18个月）",
@@ -540,6 +542,7 @@ echo "预提交检查完成"
                     key="pattern",
                     question="首选架构模式？",
                     type=QuestionType.CHOICE,
+                    required=False,
                     choices=[
                         "monolithic - 单体架构",
                         "microservices - 微服务架构",
@@ -553,6 +556,7 @@ echo "预提交检查完成"
                     key="separation",
                     question="前后端分离？",
                     type=QuestionType.CHOICE,
+                    required=False,
                     choices=[
                         "separated - 完全分离（独立部署）",
                         "bff - Backend For Frontend模式",
@@ -565,6 +569,7 @@ echo "预提交检查完成"
                     key="communication",
                     question="前后端通信方式？",
                     type=QuestionType.MULTIPLE,
+                    required=False,
                     choices=[
                         "rest - RESTful API",
                         "graphql - GraphQL",
@@ -1055,10 +1060,22 @@ echo "预提交检查完成"
     def _ask_choice_question(self, question: Question, section: str) -> None:
         """处理单选题"""
         choices = question.choices or []
-        print(f"\n{Colors.cyan(question.question)}")
+
+        # 添加问题标记
+        if question.required and not question.condition:
+            mark = f"{Colors.red('*')}"
+            mark_desc = f"{Colors.red('[必填]')}"
+        elif question.condition:
+            mark = f"{Colors.yellow('?')}"
+            mark_desc = f"{Colors.yellow('[条件]')}"
+        else:
+            mark = f"{Colors.gray('○')}"
+            mark_desc = f"{Colors.gray('[可选]')}"
+
+        print(f"\n{mark} {Colors.cyan(question.question)} {mark_desc}")
 
         if question.help_text:
-            print(f"{Colors.gray(f'提示: {question.help_text}')}")
+            print(f"{Colors.gray(f'💡 提示: {question.help_text}')}")
 
         self._display_choices(choices, question.allow_skip)
 
@@ -1090,10 +1107,22 @@ echo "预提交检查完成"
     def _ask_multiple_question(self, question: Question, section: str) -> None:
         """处理多选题"""
         choices = question.choices or []
-        print(f"\n{Colors.cyan(question.question)}")
+
+        # 添加问题标记
+        if question.required and not question.condition:
+            mark = f"{Colors.red('*')}"
+            mark_desc = f"{Colors.red('[必填]')}"
+        elif question.condition:
+            mark = f"{Colors.yellow('?')}"
+            mark_desc = f"{Colors.yellow('[条件]')}"
+        else:
+            mark = f"{Colors.gray('○')}"
+            mark_desc = f"{Colors.gray('[可选]')}"
+
+        print(f"\n{mark} {Colors.cyan(question.question)} {mark_desc}")
 
         if question.help_text:
-            print(f"{Colors.gray(f'提示: {question.help_text}')}")
+            print(f"{Colors.gray(f'💡 提示: {question.help_text}')}")
 
         self._display_choices(choices, question.allow_skip)
 
@@ -1125,13 +1154,26 @@ echo "预提交检查完成"
 
     def _ask_string_question(self, question: Question, section: str) -> None:
         """处理字符串输入题"""
-        print(f"\n{Colors.cyan(question.question)}")
+
+        # 添加问题标记
+        if question.required and not question.condition:
+            mark = f"{Colors.red('*')}"
+            mark_desc = f"{Colors.red('[必填]')}"
+        elif question.condition:
+            mark = f"{Colors.yellow('?')}"
+            mark_desc = f"{Colors.yellow('[条件]')}"
+        else:
+            mark = f"{Colors.gray('○')}"
+            mark_desc = f"{Colors.gray('[可选]')}"
+
+        print(f"\n{mark} {Colors.cyan(question.question)} {mark_desc}")
 
         if question.help_text:
-            print(f"{Colors.gray(f'提示: {question.help_text}')}")
+            print(f"{Colors.gray(f'💡 提示: {question.help_text}')}")
 
         if question.allow_skip and not question.required:
-            print(f"{Colors.gray('(直接按回车跳过)')}")
+            skip_msg = '(直接按回车跳过或选择"暂不考虑")'
+            print(f"{Colors.gray(skip_msg)}")
 
         while True:
             answer = self._get_user_input("请输入")
@@ -1166,9 +1208,181 @@ echo "预提交检查完成"
         elif question.type == QuestionType.STRING:
             self._ask_string_question(question, section)
 
+    def _display_initialization_framework(self) -> None:
+        """显示初始化流程框架图"""
+        print(f"\n{Colors.bold(Colors.blue('📋 初始化流程概览'))}")
+        print(f"{Colors.gray('='*60)}")
+
+        framework_diagram = """
+┌─────────────────────────────────────────────────────────┐
+│                   Claude 项目初始化流程                    │
+├─────────────────────────────────────────────────────────┤
+│  1. 📁 项目基础信息 (4个问题)                              │
+│     • 项目名称 [必填] • 项目描述 [必填]                     │
+│     • 项目类型 [可选] • 项目规模 [可选]                     │
+│                                                         │
+│  2. 🏗️  架构设计 (3个问题)                                │
+│     • 架构模式 [可选] • 前后端分离 [可选]                   │
+│     • 通信方式 [可选]                                      │
+│                                                         │
+│  3. 🎨 前端技术栈 (7个问题)                                │
+│     • 前端框架 [可选] • TypeScript [可选]                  │
+│     • 构建工具 [可选] • 样式方案 [可选]                     │
+│     • 状态管理 [可选] • 路由方案 [可选]                     │
+│     • UI组件库 [可选]                                      │
+│                                                         │
+│  4. ⚙️  后端技术栈 (3个问题)                               │
+│     • 后端语言 [可选] • 后端框架 [条件] • API风格 [条件]     │
+│                                                         │
+│  5. 🗄️  数据库配置 (3个问题)                              │
+│     • 主数据库 [可选] • ORM工具 [条件] • 缓存策略 [可选]     │
+│                                                         │
+│  6. 🚀 部署运维 (3个问题)                                 │
+│     • 部署平台 [可选] • CI/CD工具 [可选]                   │
+│     • 监控方案 [可选]                                      │
+│                                                         │
+│  7. 🛠️  开发工具 (3个问题)                                │
+│     • 包管理器 [可选] • 代码质量工具 [可选]                 │
+│     • Git策略 [可选]                                       │
+│                                                         │
+│  8. 🧪 测试策略 (3个问题)                                 │
+│     • 测试策略 [可选] • 测试工具 [可选]                     │
+│     • 覆盖率要求 [可选]                                    │
+│                                                         │
+│  9. 🔒 安全配置 (3个问题)                                 │
+│     • 认证方案 [可选] • 授权模式 [条件]                     │
+│     • 安全措施 [可选]                                      │
+│                                                         │
+│ 10. ⚡ 性能优化 (2个问题)                                 │
+│     • 优化策略 [可选] • Bundle分析 [可选]                  │
+│                                                         │
+│ 11. 🤖 Claude扩展功能 (6个问题)                           │
+│     • 启用Agents [可选] • 选择Agents [条件]               │
+│     • 启用Skills [可选] • 选择Skills [条件]               │
+│     • 启用Hooks [可选] • 选择Hooks [条件]                │
+└─────────────────────────────────────────────────────────┘
+        """
+
+        print(f"{Colors.cyan(framework_diagram)}")
+
+        print(f"\n{Colors.bold('📊 问题统计：')}")
+        total_questions = self._count_questions()
+        required_questions = self._count_required_questions()
+        conditional_questions = self._count_conditional_questions()
+        optional_questions = total_questions - required_questions - conditional_questions
+
+        print(f"  {Colors.green('✓')} 必填问题: {required_questions} 个")
+        print(f"  {Colors.yellow('?')} 条件问题: {conditional_questions} 个 (根据前面选择显示)")
+        print(f"  {Colors.gray('○')} 可选问题: {optional_questions} 个")
+        print(f"  {Colors.bold('Σ')} 问题总数: {total_questions} 个")
+
+        print(f"\n{Colors.bold('🎯 问题标记说明：')}")
+        print(f"  {Colors.red('*')} 必填 - 必须回答的问题")
+        print(f"  {Colors.yellow('?')} 条件 - 根据前面回答显示的问题")
+        print(f"  {Colors.gray('○')} 可选 - 可选择\"暂不考虑\"跳过的问题")
+
+        print(f"\n{Colors.gray('='*60)}")
+
+    def _count_questions(self) -> int:
+        """统计问题总数"""
+        count = 0
+        for questions in self.questions.values():
+            count += len(questions)
+        return count
+
+    def _count_required_questions(self) -> int:
+        """统计必填问题数量"""
+        count = 0
+        for questions in self.questions.values():
+            for question in questions:
+                if question.required and not question.condition:
+                    count += 1
+        return count
+
+    def _count_conditional_questions(self) -> int:
+        """统计条件问题数量"""
+        count = 0
+        for questions in self.questions.values():
+            for question in questions:
+                if question.condition:
+                    count += 1
+        return count
+
+    def _ask_continue_or_preview(self) -> str:
+        """询问用户是否继续或查看问题预览"""
+        print(f"\n{Colors.bold('请选择操作：')}")
+        print(f"  {Colors.cyan('1.')} 开始问答配置")
+        print(f"  {Colors.cyan('2.')} 查看详细问题预览")
+        print(f"  {Colors.cyan('3.')} 退出程序")
+
+        while True:
+            choice = self._get_user_input("请选择 (1-3)")
+            if choice in ['1', '2', '3']:
+                return choice
+            print(f"{Colors.red('请输入有效选择 (1-3)')}")
+
+    def _display_questions_preview(self) -> None:
+        """显示详细问题预览"""
+        print(f"\n{Colors.bold(Colors.blue('📝 详细问题预览'))}")
+        print(f"{Colors.gray('='*60)}")
+
+        section_titles = {
+            "project": "📁 项目基础信息",
+            "architecture": "🏗️ 架构设计",
+            "frontend": "🎨 前端技术栈",
+            "backend": "⚙️ 后端技术栈",
+            "database": "🗄️ 数据库配置",
+            "deployment": "🚀 部署运维",
+            "development": "🛠️ 开发工具",
+            "testing": "🧪 测试策略",
+            "security": "🔒 安全配置",
+            "performance": "⚡ 性能优化",
+            "claude_extensions": "🤖 Claude扩展功能"
+        }
+
+        for section, questions in self.questions.items():
+            print(f"\n{Colors.bold(Colors.yellow(section_titles.get(section, section)))}")
+            print(f"{Colors.gray('-'*40)}")
+
+            for i, question in enumerate(questions, 1):
+                # 问题标记
+                if question.required and not question.condition:
+                    mark = f"{Colors.red('*')}"
+                    mark_desc = "必填"
+                elif question.condition:
+                    mark = f"{Colors.yellow('?')}"
+                    mark_desc = "条件"
+                else:
+                    mark = f"{Colors.gray('○')}"
+                    mark_desc = "可选"
+
+                print(f"  {mark} {i}. {question.question} {Colors.gray(f'[{mark_desc}]')}")
+
+                if question.help_text:
+                    print(f"     {Colors.gray(f'💡 {question.help_text}')}")
+
+                if question.condition:
+                    print(f"     {Colors.gray('🔗 条件：根据前面选择显示')}")
+
+        print(f"\n{Colors.gray('='*60)}")
+
+        # 询问是否开始配置
+        print(f"\n{Colors.bold('查看完毕，请选择：')}")
+        print(f"  {Colors.cyan('1.')} 开始问答配置")
+        print(f"  {Colors.cyan('2.')} 退出程序")
+
+        while True:
+            choice = self._get_user_input("请选择 (1-2)")
+            if choice == '1':
+                return
+            elif choice == '2':
+                print(f"{Colors.yellow('已退出程序')}")
+                sys.exit(0)
+            print(f"{Colors.red('请输入有效选择 (1-2)')}")
+
     def collect_requirements(self) -> None:
         """收集项目需求"""
-        print(f"\n{Colors.bold(Colors.blue('🚀 欢迎使用 Claude 项目初始化工具'))}")
+        print(f"\n{Colors.bold(Colors.blue('🚀 欢迎使用 Claude 项目初始化工具 v2.0.0'))}")
 
         # 检测初始化类型
         self.init_type = self._detect_initialization_type()
@@ -1188,29 +1402,85 @@ echo "预提交检查完成"
         else:
             print(f"{Colors.cyan('初始化新项目')}")
 
-        print(f"\n{Colors.gray('我将通过一系列问题来了解您的项目需求')}")
+        # 显示初始化流程框架图
+        self._display_initialization_framework()
+
+        # 询问用户操作选择
+        while True:
+            choice = self._ask_continue_or_preview()
+
+            if choice == '1':
+                # 开始问答配置
+                break
+            elif choice == '2':
+                # 显示详细问题预览
+                self._display_questions_preview()
+                break
+            elif choice == '3':
+                # 退出程序
+                print(f"{Colors.yellow('已退出程序')}")
+                sys.exit(0)
+
+        print(f"\n{Colors.gray('='*60)}")
+        print(f"{Colors.bold(Colors.green('🎯 开始问答配置'))}")
         skip_msg = '每个问题都可以选择"暂不考虑"来跳过不需要的配置'
         print(f"{Colors.gray(skip_msg)}\n")
 
         section_titles = {
-            "project": "项目基础信息",
-            "architecture": "架构设计",
-            "frontend": "前端技术栈",
-            "backend": "后端技术栈",
-            "database": "数据库配置",
-            "deployment": "部署运维",
-            "development": "开发工具",
-            "testing": "测试策略",
-            "security": "安全配置",
-            "performance": "性能优化",
-            "claude_extensions": "Claude 扩展功能"
+            "project": "📁 项目基础信息",
+            "architecture": "🏗️ 架构设计",
+            "frontend": "🎨 前端技术栈",
+            "backend": "⚙️ 后端技术栈",
+            "database": "🗄️ 数据库配置",
+            "deployment": "🚀 部署运维",
+            "development": "🛠️ 开发工具",
+            "testing": "🧪 测试策略",
+            "security": "🔒 安全配置",
+            "performance": "⚡ 性能优化",
+            "claude_extensions": "🤖 Claude 扩展功能"
         }
 
-        for section, questions in self.questions.items():
-            print(f"\n{Colors.bold(Colors.yellow(f'=== {section_titles.get(section, section)} ==='))}")
+        total_sections = len(self.questions)
+        current_section = 0
 
+        for section, questions in self.questions.items():
+            current_section += 1
+            progress = f"({current_section}/{total_sections})"
+
+            print(f"\n{Colors.gray('='*60)}")
+            print(f"{Colors.bold(Colors.yellow(f'{section_titles.get(section, section)} {Colors.gray(progress)}'))}")
+
+            # 显示该章节的问题概览
+            section_question_count = len(questions)
+            required_in_section = sum(1 for q in questions if q.required and not q.condition)
+            optional_in_section = section_question_count - required_in_section
+
+            if required_in_section > 0:
+                print(f"{Colors.gray(f'本节共 {section_question_count} 个问题，其中 {required_in_section} 个必填，{optional_in_section} 个可选')}")
+            else:
+                print(f"{Colors.gray(f'本节共 {section_question_count} 个问题，均为可选')}")
+
+            print(f"{Colors.gray('-'*60)}")
+
+            # 逐个处理问题
+            question_count = 0
             for question in questions:
+                question_count += 1
+
+                # 显示问题进度
+                question_progress = f"[{question_count}/{section_question_count}]"
+                print(f"\n{Colors.gray(f'问题进度: {question_progress}')}")
+
                 self._ask_question(question, section)
+
+            # 章节完成提示
+            print(f"\n{Colors.green('✅')} {Colors.bold(Colors.green('章节完成！'))}")
+
+            if current_section < total_sections:
+                input(f"{Colors.gray('按回车键继续下一章节...')}")
+
+        print(f"\n{Colors.gray('='*60)}")
+        print(f"{Colors.bold(Colors.green('🎉 所有问题回答完成！'))}")
 
     def _format_value(self, value: Any) -> str:
         """格式化配置值用于显示"""
